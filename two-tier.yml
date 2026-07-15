@@ -1,0 +1,37 @@
+---
+- name: Installation of appserver
+  hosts: appserver
+  become: yes
+
+  vars:
+    packages:
+      - nginx
+      - php
+      - php-fpm
+
+    services:
+      - nginx
+      - php-fpm
+
+    web_file_path: /usr/share/nginx/html/index.php
+
+  tasks:
+    - name: Install Nginx, PHP and PHP-FPM
+      ansible.builtin.dnf:
+        name: "{{ packages }}"
+        state: present
+
+    - name: Start and enable nginx, php-fpm
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        state: started
+        enabled: true
+      loop: "{{ services }}"
+
+    - name: Deploy PHP page
+      ansible.builtin.copy:
+        dest: "{{ web_file_path }}"
+        content: |
+          <?php
+          phpinfo();
+          ?>

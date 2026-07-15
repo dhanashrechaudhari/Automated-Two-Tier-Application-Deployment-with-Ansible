@@ -1,0 +1,25 @@
+---
+- name: Installation of DB Server
+  hosts: dbserver
+  become: yes
+
+  vars:
+    db_pkg: mariadb105-server
+    db_service: mariadb
+    db_name: FCT
+
+  tasks:
+    - name: Install MariaDB Server
+      ansible.builtin.dnf:
+        name: "{{ db_pkg }}"
+        state: present
+
+    - name: Start and enable MariaDB
+      ansible.builtin.systemd_service:
+        name: "{{ db_service }}"
+        state: started
+        enabled: true
+
+    - name: Create SQL database
+      ansible.builtin.shell: |
+        mysql -u root -e "CREATE DATABASE IF NOT EXISTS {{ db_name }};"
